@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizMaster — Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gorditas:wght@400;700&family=Playwrite+GB+J:ital,wght@0,100..400;1,100..400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="site-logo">
+      <div class="logo-icon">⚡</div>
+      <span>QuizMaster</span>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-btn ghost" onclick="confirmQuit()">✕ Quit</button>
+    </nav>
+  </header>
+
+  <!-- ── Quiz Page ──────────────────────────────────────── -->
+  <main class="page-wrapper">
+    <div class="quiz-wrapper">
+
+      <!-- Meta bar: category / difficulty / score -->
+      <div class="quiz-meta-bar">
+        <div class="quiz-meta-left">
+          <span class="category-tag" id="cat-tag">Science</span>
+          <span class="diff-badge easy" id="diff-badge">Easy</span>
+        </div>
+        <div class="score-box">
+          ⭐ Score: <strong id="score-val">0</strong>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <!-- Timer + Question card -->
+      <div class="quiz-body">
+
+        <!-- Circular timer -->
+        <div class="timer-col">
+          <span class="timer-label">Time</span>
+          <svg class="timer-svg" width="100" height="100" viewBox="0 0 100 100">
+            <circle class="timer-track" cx="50" cy="50" r="45" />
+            <circle class="timer-arc" id="timer-arc" cx="50" cy="50" r="45" />
+            <g class="timer-center">
+              <text class="timer-num" id="timer-num" x="50" y="50">15</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Question + Options -->
+        <div class="question-card fade-in" id="question-card">
+          <div class="question-meta" id="q-meta">Question 1 of 5</div>
+          <p class="question-text" id="q-text">Loading question…</p>
+          <div class="options-grid" id="options-grid">
+            <button class="option-btn" id="opt-0"><span class="opt-letter">A</span><span class="opt-text"></span></button>
+            <button class="option-btn" id="opt-1"><span class="opt-letter">B</span><span class="opt-text"></span></button>
+            <button class="option-btn" id="opt-2"><span class="opt-letter">C</span><span class="opt-text"></span></button>
+            <button class="option-btn" id="opt-3"><span class="opt-letter">D</span><span class="opt-text"></span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lifelines -->
+      <div class="lifelines-bar">
+        <button class="lifeline-btn" id="btn-fifty" onclick="useFiftyFifty()">
+          <span class="lifeline-icon">🎲</span> 50 / 50
+        </button>
+        <button class="lifeline-btn" id="btn-skip" onclick="useSkip()">
+          <span class="lifeline-icon">⏭️</span> Skip Question
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── Result Modal ────────────────────────────────────── -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-box">
+      <div class="modal-emoji" id="modal-emoji">🎉</div>
+      <h2 class="modal-title" id="modal-title">Quiz Complete!</h2>
+      <p class="modal-subtitle" id="modal-sub">Great effort — keep practicing!</p>
+
+      <div class="result-stats">
+        <div class="result-stat">
+          <span class="stat-val" id="final-score">0</span>
+          <span class="stat-lbl">Points</span>
+        </div>
+        <div class="result-stat">
+          <span class="stat-val" id="final-correct">0/5</span>
+          <span class="stat-lbl">Correct</span>
+        </div>
+      </div>
+
+      <div class="star-row">
+        <span class="star" id="star1">⭐</span>
+        <span class="star" id="star2">⭐</span>
+        <span class="star" id="star3">⭐</span>
+      </div>
+
+      <div class="modal-input-label">Your Name</div>
+      <input type="text" class="modal-input" id="player-name" placeholder="Enter your name to save score…" maxlength="24" />
+
+      <div class="modal-actions">
+        <button class="btn-save" onclick="saveScore()">💾 Save &amp; Leaderboard</button>
+        <button class="btn-again" onclick="window.location.href='index.html'">🔄 Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

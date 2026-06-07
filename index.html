@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizMaster — Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gorditas:wght@400;700&family=Playwrite+GB+J:ital,wght@0,100..400;1,100..400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="site-logo">
+      <div class="logo-icon">⚡</div>
+      <span>QuizMaster</span>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-btn ghost" onclick="window.location.href='leaderboard.html'">🏆 Leaderboard</button>
+    </nav>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────── -->
+  <main class="page-wrapper">
+
+    <div class="home-hero fade-in">
+      <h1>Test Your Knowledge</h1>
+      <p class="tagline">Pick a category, choose your difficulty, and prove your genius!</p>
+    </div>
+
+    <div class="setup-card fade-in">
+
+      <!-- Category -->
+      <div class="setup-section">
+        <h2>Choose Category</h2>
+        <div class="categories-grid">
+          <button class="cat-card" data-cat="science" onclick="selectCategory(this)">
+            <span class="cat-icon">🔬</span> Science
+          </button>
+          <button class="cat-card" data-cat="history" onclick="selectCategory(this)">
+            <span class="cat-icon">🏛️</span> History
+          </button>
+          <button class="cat-card" data-cat="sports" onclick="selectCategory(this)">
+            <span class="cat-icon">⚽</span> Sports
+          </button>
+          <button class="cat-card" data-cat="movies" onclick="selectCategory(this)">
+            <span class="cat-icon">🎬</span> Movies
+          </button>
+        </div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="setup-section">
+        <h2>Choose Difficulty</h2>
+        <div class="difficulty-row">
+          <button class="diff-btn easy" data-diff="easy" onclick="selectDifficulty(this)">
+            😊 Easy
+          </button>
+          <button class="diff-btn medium" data-diff="medium" onclick="selectDifficulty(this)">
+            🔥 Medium
+          </button>
+          <button class="diff-btn hard" data-diff="hard" onclick="selectDifficulty(this)">
+            💀 Hard
+          </button>
+        </div>
+      </div>
+
+      <!-- Divider info -->
+      <div class="setup-section" style="margin-bottom:0">
+        <div style="background:var(--bg);border-radius:var(--radius-md);padding:14px 18px;font-size:13px;color:var(--text-mid);line-height:1.7;">
+          <strong style="color:var(--text);">How it works:</strong>
+          5 questions · 15 seconds each · Lifelines: 50/50 &amp; Skip
+          <br>Easy <span style="color:var(--easy)">●</span>&nbsp;
+          Medium <span style="color:var(--medium)">●</span>&nbsp;
+          Hard <span style="color:var(--hard)">●</span>
+          — score bonus for answering fast!
+        </div>
+      </div>
+
+      <!-- Start -->
+      <button class="start-btn" id="start-btn" onclick="startQuiz()" disabled>
+        Start Quiz →
+      </button>
+
+      <p class="error-msg" id="error-msg"></p>
+
+    </div>
+  </main>
+
+  <script>
+    let selectedCategory = '';
+    let selectedDifficulty = '';
+
+    function selectCategory(el) {
+      document.querySelectorAll('.cat-card').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      selectedCategory = el.dataset.cat;
+      checkReady();
+    }
+
+    function selectDifficulty(el) {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      selectedDifficulty = el.dataset.diff;
+      checkReady();
+    }
+
+    function checkReady() {
+      const btn = document.getElementById('start-btn');
+      btn.disabled = !(selectedCategory && selectedDifficulty);
+    }
+
+    function startQuiz() {
+      if (!selectedCategory || !selectedDifficulty) {
+        document.getElementById('error-msg').textContent = 'Please select a category and difficulty!';
+        return;
+      }
+      const params = new URLSearchParams({ category: selectedCategory, difficulty: selectedDifficulty });
+      window.location.href = 'quiz.html?' + params.toString();
+    }
+  </script>
+
+</body>
+</html>

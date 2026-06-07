@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizMaster — Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gorditas:wght@400;700&family=Playwrite+GB+J:ital,wght@0,100..400;1,100..400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="site-logo">
+      <div class="logo-icon">⚡</div>
+      <span>QuizMaster</span>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-btn solid" onclick="window.location.href='index.html'">🏠 Play Now</button>
+    </nav>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────── -->
+  <main class="page-wrapper">
+    <div class="lb-wrapper">
+
+      <div class="lb-hero fade-in">
+        <h1>🏆 Leaderboard</h1>
+        <p>Top 10 scores from all challengers</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar fade-in">
+        <select class="filter-select" id="filter-cat" onchange="renderBoard()">
+          <option value="all">All Categories</option>
+          <option value="science">🔬 Science</option>
+          <option value="history">🏛️ History</option>
+          <option value="sports">⚽ Sports</option>
+          <option value="movies">🎬 Movies</option>
+        </select>
+        <select class="filter-select" id="filter-diff" onchange="renderBoard()">
+          <option value="all">All Difficulties</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+        <button class="filter-btn" onclick="clearFilters()">Reset</button>
+      </div>
+
+      <!-- Table -->
+      <div class="lb-card fade-in">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Score</th>
+              <th>Category</th>
+              <th>Difficulty</th>
+              <th>Correct</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="lb-body">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+        <div class="lb-empty" id="lb-empty" style="display:none">
+          <div class="lb-empty-icon">🏜️</div>
+          <p>No scores yet — be the first!</p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="lb-actions">
+        <button class="nav-btn solid" onclick="window.location.href='index.html'">🏠 Back to Home</button>
+        <button class="nav-btn ghost" onclick="clearScores()" id="clear-btn" style="display:none;">🗑️ Clear All Scores</button>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const CAT_ICONS = { science: '🔬', history: '🏛️', sports: '⚽', movies: '🎬' };
+    const CAT_LABELS = { science: 'Science', history: 'History', sports: 'Sports', movies: 'Movies' };
+
+    function getScores() {
+      return JSON.parse(localStorage.getItem('quizScores') || '[]');
+    }
+
+    function renderBoard() {
+      const catFilter  = document.getElementById('filter-cat').value;
+      const diffFilter = document.getElementById('filter-diff').value;
+
+      let scores = getScores();
+
+      if (catFilter  !== 'all') scores = scores.filter(s => s.category   === catFilter);
+      if (diffFilter !== 'all') scores = scores.filter(s => s.difficulty === diffFilter);
+
+      scores.sort((a, b) => b.score - a.score);
+      const top = scores.slice(0, 10);
+
+      const tbody  = document.getElementById('lb-body');
+      const empty  = document.getElementById('lb-empty');
+      const clrBtn = document.getElementById('clear-btn');
+
+      tbody.innerHTML = '';
+
+      if (top.length === 0) {
+        empty.style.display = 'block';
+        tbody.closest('table').style.display = 'none';
+        clrBtn.style.display = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+      tbody.closest('table').style.display = '';
+      clrBtn.style.display = getScores().length > 0 ? '' : 'none';
+
+      top.forEach((entry, i) => {
+        const rank = i + 1;
+        const rankClass = rank <= 3 ? `rank-${rank}` : '';
+        const catIcon   = CAT_ICONS[entry.category]  || '';
+        const catLabel  = CAT_LABELS[entry.category] || entry.category;
+        const diff      = entry.difficulty || 'easy';
+        const correct   = entry.correctAnswers !== undefined ? entry.correctAnswers : '—';
+
+        const tr = document.createElement('tr');
+        tr.className = rankClass;
+        tr.innerHTML = `
+          <td><span class="rank-badge">${rank <= 3 ? ['🥇','🥈','🥉'][rank-1] : rank}</span></td>
+          <td><span class="player-name">${escHtml(entry.name)}</span></td>
+          <td><span class="score-val">${entry.score.toLocaleString()}</span></td>
+          <td><span class="cat-pill">${catIcon} ${catLabel}</span></td>
+          <td><span class="diff-pill ${diff}">${capitalize(diff)}</span></td>
+          <td style="text-align:center;font-weight:700;color:var(--text)">${correct}/5</td>
+          <td style="color:var(--text-light);font-size:13px">${entry.date || ''}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function clearFilters() {
+      document.getElementById('filter-cat').value  = 'all';
+      document.getElementById('filter-diff').value = 'all';
+      renderBoard();
+    }
+
+    function clearScores() {
+      if (confirm('Clear all saved scores? This cannot be undone.')) {
+        localStorage.removeItem('quizScores');
+        renderBoard();
+      }
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    renderBoard();
+  </script>
+
+</body>
+</html>
