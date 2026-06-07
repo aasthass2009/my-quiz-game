@@ -6,10 +6,12 @@
   <title>QuizMaster — Quiz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gorditas:wght@400;700&family=Playwrite+GB+J:ital,wght@0,100..400;1,100..400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Orbitron:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+
+  <canvas id="particles-canvas"></canvas>
 
   <!-- ── Header ─────────────────────────────────────────── -->
   <header class="site-header">
@@ -119,5 +121,62 @@
 
   <script src="questions.js"></script>
   <script src="script.js"></script>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      const COLORS = ['#b347ff', '#00f0ff', '#ffffff', '#b347ff', '#00f0ff'];
+      let particles = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function make() {
+        return {
+          x: Math.random() * canvas.width,
+          y: canvas.height + 10,
+          r: Math.random() * 1.6 + 0.3,
+          speed: Math.random() * 0.45 + 0.15,
+          drift: (Math.random() - 0.5) * 0.25,
+          alpha: Math.random() * 0.45 + 0.1,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)]
+        };
+      }
+
+      function init() {
+        resize();
+        for (let i = 0; i < 70; i++) {
+          const p = make();
+          p.y = Math.random() * canvas.height;
+          particles.push(p);
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.y -= p.speed;
+          p.x += p.drift;
+          if (p.y < -10) particles[i] = make();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      init();
+      draw();
+    })();
+  </script>
+
 </body>
 </html>
